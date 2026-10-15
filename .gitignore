@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+pnpm-lock.yaml
+
+# 运行时产生的诊断文件
+_dom-dump.json
+
+# install.ps1 / uninstall.ps1 留下的备份
+*.bak
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志
+*.log
+npm-debug.log*

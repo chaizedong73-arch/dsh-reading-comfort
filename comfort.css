@@ -1,0 +1,461 @@
+/* ============================================================================
+   dsh-reading-comfort —— WorkBuddy 风格重制
+   ----------------------------------------------------------------------------
+   本文件的配色与几何**全部来自对 WorkBuddy 截图的像素级逆向**,不是估计。
+   设计规格见 dsh-theming-study/workbuddy-设计规格.md
+
+   ── WorkBuddy 的五级明度阶梯(实测) ──
+     #FFFFFF  输入框 / 卡片   ← 最亮
+     #F5F8F5  主区底
+     #E9F1E9  用户气泡 / 附件卡
+     #E4ECE5  侧栏底
+     #D5E5D6  侧栏选中行      ← 最深
+
+   ── 三条设计原则 ──
+     ① 饱和度天花板 24%,任何底色不超过它
+     ② 不用边框分块,靠底色差
+     ③ 焦点用"最亮 + 最大圆角",不用彩色
+
+   选择器用 [class~="..."] 精确匹配 CSS Modules 的类(整词匹配,不会误伤
+   S0jZwq_rowTitle 这种同前缀类)。官方升级后 hash 变了就失效 —— 用
+   runtime.js 打的 data-dsrc-* 属性作为主选择器,类名作兜底。
+   ============================================================================ */
+
+
+/* ============================================================================
+   ★★ 总开关
+   ============================================================================ */
+:root {
+  /* ── 背景透明度(WorkBuddy 是实底,默认全不透明)──
+     想让视频/壁纸透出来,把下面几个改成 0.85 / 0.9 之类 */
+  --dsrc-base-alpha:    1;
+  --dsrc-sidebar-alpha: 1;
+  --dsrc-layer-alpha:   1;
+  --dsrc-surface-alpha: 1;
+  --dsrc-bubble-alpha:  1;
+
+  /* ── WorkBuddy 实测色(不带 alpha,由上面的开关控制)── */
+  --dsrc-white-rgb:      255 255 255;  /* 输入框 / 卡片 */
+  --dsrc-base-rgb:       245 248 245;  /* 主区底           #F5F8F5 */
+  --dsrc-bubble-rgb:     233 241 233;  /* 气泡 / 附件卡     #E9F1E9 */
+  --dsrc-sidebar-rgb:    228 236 229;  /* 侧栏底           #E4ECE5 */
+  --dsrc-selected-rgb:   213 229 214;  /* 选中 / 悬停       #D5E5D6 */
+  --dsrc-hover-rgb:      220 233 221;  /* 悬停(比选中浅)  #DCE9DD */
+
+  /* ── 区块配色:WorkBuddy 没有独立色,统一用一层浮白 ── */
+  --dsrc-panel:        #ffffff;
+  --dsrc-code-bg:      #fafcf9;
+  --dsrc-table-head:   var(--dsrc-brand-soft);
+  --dsrc-code-inline:  #e9f1e9;
+
+  /* ── 边框:WorkBuddy 几乎不用线,只用极淡的分隔 ── */
+  --dsrc-line-soft:  #edf1ee;
+  --dsrc-line:       #e0e7e2;
+  --dsrc-line-hard:  #cfd8d1;
+
+  /* ── 文字(实测)── */
+  --dsrc-text:       #1a2418;  /* 正文 / 标题 */
+  --dsrc-text-2:     #5e615d;  /* 次要 */
+  --dsrc-text-3:     #707b73;  /* 时间戳 / 元信息 */
+  --dsrc-text-4:     #8a8f85;  /* 分组标题 / caption */
+
+  /* ── 品牌绿(从头像 #08CD8D 派生,压深以便做文字)── */
+  --dsrc-brand:      #2aae76;
+  --dsrc-brand-ink:  #1f8259;
+  --dsrc-brand-soft: #dcefdd;
+
+  /* ── ★ 点睛色开关 ──
+     WorkBuddy 是绿系点睛;想回到之前的蓝色点睛,把这行改成 var(--dsrc-blue) */
+  --dsrc-blue:       #2d6cfe;
+  --dsrc-accent:     var(--dsrc-brand-ink);
+  --dsrc-accent-bar: var(--dsrc-brand);
+
+  /* ── 几何(实测)── */
+  --dsrc-radius-row:    10px;   /* 侧栏行圆角 */
+  --dsrc-radius:        10px;
+  --dsrc-radius-bubble: 16px;   /* 用户气泡,实测 15px */
+  --dsrc-radius-card:   16px;   /* 卡片 */
+  --dsrc-radius-input:  28px;   /* 输入框大圆角 */
+  --dsrc-row-height:    40px;   /* 侧栏行高,实测 40px */
+
+  /* ── 阅读节奏 ── */
+  --dsrc-line-height: 1.85;
+  --dsrc-p-gap:       10px;
+  --dsrc-h-top:       24px;
+  --dsrc-h-bottom:    8px;
+  --dsrc-hr-gap:      18px;
+  --dsrc-block-gap:   14px;
+  --dsrc-h1-extra:    5px;
+  --dsrc-h2-extra:    3px;
+  --dsrc-h3-extra:    1px;
+
+  /* ── 回答头 ── */
+  --dsrc-head-avatar:   30px;
+  --dsrc-head-name:     "DeepSeek";
+  --dsrc-head-gap-top:  18px;
+  --dsrc-head-gap-bot:  26px;
+}
+
+
+/* ===========================================================================
+   ① 五级明度阶梯 —— 一套令牌复刻 WorkBuddy
+   =========================================================================== */
+html:root body:not([data-ds-dark-theme]) {
+  /* 主区 */
+  --dsw-alias-bg-base: rgb(var(--dsrc-base-rgb) / var(--dsrc-base-alpha)) !important;
+
+  /* 卡片 / 面板 / 弹层:最亮那一级 */
+  --dsw-alias-bg-layer-1: rgb(var(--dsrc-white-rgb) / var(--dsrc-layer-alpha)) !important;
+  --dsw-alias-bg-layer-2: rgb(var(--dsrc-white-rgb) / var(--dsrc-layer-alpha)) !important;
+  --dsw-alias-bg-layer-3: rgb(var(--dsrc-white-rgb) / var(--dsrc-layer-alpha)) !important;
+  --dsw-alias-bg-layer-4: rgb(var(--dsrc-selected-rgb) / var(--dsrc-layer-alpha)) !important;
+  --dsw-alias-bg-overlay: rgb(var(--dsrc-white-rgb) / var(--dsrc-layer-alpha)) !important;
+  --dsw-alias-bg-skeleton: #eef2ef !important;
+
+  /* 侧栏 */
+  --dsw-specific-sidebar-fill:
+    rgb(var(--dsrc-sidebar-rgb) / var(--dsrc-sidebar-alpha)) !important;
+
+  /* 选中 / 悬停 —— 官方 selectedRow 和 row:hover 都用这一个令牌 */
+  --dsw-alias-interactive-bg-hover:
+    rgb(var(--dsrc-selected-rgb) / var(--dsrc-layer-alpha)) !important;
+  --dsw-alias-interactive-bg-hover-solid:
+    rgb(var(--dsrc-hover-rgb) / var(--dsrc-layer-alpha)) !important;
+
+  /* 边框:几乎不显 */
+  --dsw-alias-border-l1: var(--dsrc-line-soft) !important;
+  --dsw-alias-border-l2: var(--dsrc-line)      !important;
+  --dsw-alias-border-l3: var(--dsrc-line)      !important;
+  --dsw-alias-border-l4: var(--dsrc-line-hard) !important;
+
+  /* 文字 */
+  --dsw-alias-label-primary:   var(--dsrc-text)   !important;
+  --dsw-alias-label-secondary: var(--dsrc-text-2) !important;
+  --dsw-alias-label-tertiary:  var(--dsrc-text-3) !important;
+  --dsw-alias-label-caption:   var(--dsrc-text-4) !important;
+
+  /* 品牌 / 状态 */
+  --dsw-alias-brand-primary:          var(--dsrc-accent) !important;
+  --dsw-alias-state-business-primary: var(--dsrc-accent) !important;
+  --dsw-alias-link:                   var(--dsrc-accent) !important;
+  --dsw-alias-state-error-primary:    #b4523f !important;
+  --dsw-alias-state-warn-primary:     #a8730f !important;
+  --dsw-alias-state-success-primary:  var(--dsrc-brand-ink) !important;
+  --dsw-alias-state-idle-primary:     #9aa79c !important;
+
+  --dsw-alias-separator-primary:      var(--dsrc-line-soft) !important;
+  --dsw-alias-elevation-stroke-color: var(--dsrc-line-soft) !important;
+  --dsw-alias-settings-card-fill:     var(--dsrc-white-rgb) !important;
+  --dsw-alias-menu-surface-fill:      rgb(var(--dsrc-white-rgb)) !important;
+  --dsw-focus-ring-color:             var(--dsrc-brand) !important;
+
+  /* 用户气泡 —— WorkBuddy 的 #E9F1E9 */
+  --dsw-specific-bubble:
+    rgb(var(--dsrc-bubble-rgb) / var(--dsrc-bubble-alpha)) !important;
+  --dsw-specific-bubble-highlight: var(--dsrc-line) !important;
+
+  /* 区块底色:统一浮白 */
+  --dsw-alias-markdown-inline-code: var(--dsrc-code-inline) !important;
+  --dsw-alias-markdown-code-block:  var(--dsrc-code-bg) !important;
+  --dsw-alias-markdown-code-block-banner: var(--dsrc-table-head) !important;
+}
+
+/* WorkBuddy 侧栏和主区之间**没有分隔线**,全靠底色差 */
+[class*="sidebarCol"] {
+  border-right: none !important;
+}
+
+
+/* ===========================================================================
+   ② 侧栏 —— 从"上下两行"改成 WorkBuddy 的"标题左 + 时间右,单行 40px"
+   ---------------------------------------------------------------------------
+   官方结构(dsh):
+     .S0jZwq_row            圆角12px / padding 8px / flex / gap 12px
+       .S0jZwq_rowGlyph     16×20 图标
+       .S0jZwq_rowContent   flex-column
+         .S0jZwq_rowTitle   font-weight 500 / line-height 23px
+         .S0jZwq_rowSummary font-size 13px / 时间戳
+   WorkBuddy 结构:
+     一整行 40px,标题在左、时间戳在右,不要图标
+   =========================================================================== */
+[class~="S0jZwq_row"],
+[data-dsrc-row] {
+  border-radius: var(--dsrc-radius-row) !important;
+  min-height: var(--dsrc-row-height) !important;
+  padding: 0 10px !important;
+  gap: 0 !important;
+  align-items: center !important;
+  transition: background .12s ease !important;
+}
+
+/* 内容从"上下堆叠"改成"左右排开" */
+[class~="S0jZwq_rowContent"],
+[data-dsrc-row] > * {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+/* 标题占满左侧 */
+[class~="S0jZwq_rowTitle"],
+[data-dsrc-row-title] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+}
+
+/* 时间戳贴右,字号收小 */
+[class~="S0jZwq_rowSummary"],
+[data-dsrc-row-summary] {
+  flex: none !important;
+  margin-top: 0 !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  text-align: right !important;
+}
+
+/* WorkBuddy 的会话行没有图标 */
+[class~="S0jZwq_rowGlyph"] {
+  display: none !important;
+}
+
+/* 选中:实测 #D5E5D6 */
+[class~="S0jZwq_selectedRow"],
+[data-dsrc-row][data-selected] {
+  background: rgb(var(--dsrc-selected-rgb)) !important;
+}
+
+/* 悬停:比选中浅一档 */
+[class~="S0jZwq_row"]:hover:not([class~="S0jZwq_selectedRow"]) {
+  background: rgb(var(--dsrc-hover-rgb)) !important;
+}
+
+/* 已结束的会话:整行降一级 */
+[class~="S0jZwq_endedRow"] [class~="S0jZwq_rowTitle"] {
+  color: var(--dsrc-text-2) !important;
+}
+
+
+/* ===========================================================================
+   ③ 回答头 —— WorkBuddy 的"说话人标识"+ 引导留白
+   =========================================================================== */
+[data-dsrc-head],
+[class~="CmbH0q_row"] {
+  height: auto !important;
+  min-height: 0 !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: calc(var(--dsrc-head-gap-top) * .55) 0 var(--dsrc-head-gap-bot) !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--dsrc-text-2) !important;
+  cursor: default !important;
+  line-height: 1.4 !important;
+}
+
+[data-dsrc-head]::before {
+  content: var(--dsrc-head-name);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--dsrc-head-avatar);
+  padding-left: calc(var(--dsrc-head-avatar) + 10px);
+  margin-right: 14px;
+  font-size: calc(var(--dsh-content-font-size, 14px) + 1px);
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  color: var(--dsrc-text) !important;
+  /* ★ 顺序关键:CSS 里先写的图层在最上面 —— 白鲸必须在圆之前 */
+  background-image:
+    url("data:image/png;base64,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"),
+    radial-gradient(circle at calc(var(--dsrc-head-avatar) / 2) 50%,
+      var(--dsrc-brand) 0,
+      var(--dsrc-brand) calc(var(--dsrc-head-avatar) / 2 - .5px),
+      transparent calc(var(--dsrc-head-avatar) / 2));
+  background-size:
+    calc(var(--dsrc-head-avatar) * .74) calc(var(--dsrc-head-avatar) * .74),
+    var(--dsrc-head-avatar) var(--dsrc-head-avatar);
+  background-position:
+    calc(var(--dsrc-head-avatar) * .13) center,
+    0 center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+[data-dsrc-head] [class~="S0jZwq_metadata"],
+[data-dsrc-head] span {
+  font-size: calc(var(--dsh-content-font-size, 14px) - 2px) !important;
+  color: var(--dsrc-text-3) !important;
+  line-height: 1.4 !important;
+}
+
+
+/* ===========================================================================
+   ④ 块边界与排版 —— 边界只在需要"读结构"的地方出现
+   =========================================================================== */
+
+/* 表格:WorkBuddy 的表头是一层浮白,不用重线 */
+[class*="_markdown_"] table {
+  border: 1px solid var(--dsrc-line) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: var(--dsrc-radius-card) !important;
+  background: var(--dsrc-panel) !important;
+}
+
+[class*="_markdown_"] thead th {
+  background: var(--dsrc-table-head) !important;
+  border-bottom: 1px solid var(--dsrc-line) !important;
+  border-top: none !important;
+  font-weight: 600 !important;
+  color: var(--dsrc-text) !important;
+}
+
+[class*="_markdown_"] tbody td {
+  border-bottom: 1px solid var(--dsrc-line-soft) !important;
+}
+
+[class*="_markdown_"] tbody tr:nth-child(even) td {
+  background: #fbfdfb !important;
+}
+
+[class*="_markdown_"] tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+[class*="_tableScroll"] th,
+[class*="_tableScroll"] td,
+[class*="_compact"] th,
+[class*="_compact"] td {
+  padding: 8px 14px !important;
+}
+
+[class*="_markdown_"] thead tr:first-child th:first-child {
+  border-top-left-radius: var(--dsrc-radius-card) !important;
+}
+[class*="_markdown_"] thead tr:first-child th:last-child {
+  border-top-right-radius: var(--dsrc-radius-card) !important;
+}
+[class*="_markdown_"] tbody tr:last-child td:first-child {
+  border-bottom-left-radius: var(--dsrc-radius-card) !important;
+}
+[class*="_markdown_"] tbody tr:last-child td:last-child {
+  border-bottom-right-radius: var(--dsrc-radius-card) !important;
+}
+
+[class*="_tableScroll"] {
+  margin: var(--dsrc-block-gap) 0 !important;
+  opacity: var(--dsrc-surface-alpha) !important;
+}
+
+/* 代码块 */
+.md-code-block {
+  border: 1px solid var(--dsrc-line) !important;
+  border-radius: var(--dsrc-radius-card) !important;
+  overflow: hidden !important;
+  background: var(--dsrc-code-bg) !important;
+}
+
+/* 引用块:WorkBuddy 用左侧一道品牌绿 */
+[class*="_markdown_"] blockquote {
+  border-left: 3px solid var(--dsrc-accent-bar) !important;
+  background: #f7faf6 !important;
+  border-radius: 0 var(--dsrc-radius-card) var(--dsrc-radius-card) 0 !important;
+  padding: 8px 14px !important;
+  margin: var(--dsrc-block-gap) 0 !important;
+}
+
+/* 行内代码 */
+[class*="_markdown_"] :not(pre) > code {
+  border: none !important;
+  border-radius: var(--dsrc-radius) !important;
+  background: var(--dsrc-code-inline) !important;
+  color: var(--dsrc-brand-ink) !important;
+}
+
+/* 列表符号:品牌绿 */
+[class*="_markdown_"] li::marker {
+  color: var(--dsrc-accent-bar) !important;
+}
+
+
+/* ── 排版节奏 ── */
+[class*="_markdown_"] {
+  --dsw-font-markdown-base-line-height: var(--dsrc-line-height) !important;
+  --dsw-font-markdown-small-line-height: var(--dsrc-line-height) !important;
+  --dsw-font-markdown-h1-font-size: calc(var(--dsh-content-font-size, 15px) + var(--dsrc-h1-extra)) !important;
+  --dsw-font-markdown-h2-font-size: calc(var(--dsh-content-font-size, 15px) + var(--dsrc-h2-extra)) !important;
+  --dsw-font-markdown-h3-font-size: calc(var(--dsh-content-font-size, 15px) + var(--dsrc-h3-extra)) !important;
+  --dsw-font-markdown-h4-font-size: var(--dsh-content-font-size, 15px) !important;
+  --dsw-font-markdown-h1-line-height: 1.35 !important;
+  --dsw-font-markdown-h2-line-height: 1.40 !important;
+  --dsw-font-markdown-h3-line-height: 1.45 !important;
+  --dsw-font-markdown-h4-line-height: 1.50 !important;
+  --dsw-font-markdown-code-block-line-height: 1.70 !important;
+  --dsw-font-markdown-table-line-height: 1.50 !important;
+}
+
+[class*="_markdown_"] p { margin: var(--dsrc-p-gap) 0 !important; }
+[class*="_markdown_"] h1,
+[class*="_markdown_"] h2,
+[class*="_markdown_"] h3 { margin: var(--dsrc-h-top) 0 var(--dsrc-h-bottom) !important; }
+[class*="_markdown_"] h4 { margin: 14px 0 6px !important; }
+[class*="_markdown_"] hr {
+  margin: var(--dsrc-hr-gap) 0 !important;
+  height: 1px !important;
+  background: var(--dsrc-line-soft) !important;
+  opacity: 1 !important;
+}
+[class*="_markdown_"] pre { margin: var(--dsrc-block-gap) 0 !important; }
+[class*="_markdown_"] li > p { margin: 4px 0 !important; }
+[class*="_markdown_"] > :first-child { margin-top: 0 !important; }
+[class*="_markdown_"] > :last-child  { margin-bottom: 0 !important; }
+
+/* ===========================================================================
+   ⑤ 输入框与用户气泡 —— WorkBuddy 的"最亮 + 最大圆角"焦点
+   ---------------------------------------------------------------------------
+   官方输入框卡片(css module j_8BDW_card)用的是:
+     border-radius: var(--dsw-radius-xl)
+     background:    var(--dsw-specific-input-major)
+     box-shadow:    var(--dsw-shadow-lv2)
+   所以直接改这三个令牌就能控住它,不用碰类名。
+   =========================================================================== */
+html:root body:not([data-ds-dark-theme]) {
+  --dsw-radius-xl: 28px !important;              /* 输入框大圆角 */
+  --dsw-radius-lg: 12px !important;
+  --dsw-radius-md: 10px !important;
+  --dsw-specific-input-major: #ffffff !important; /* 输入框纯白,全界面最亮 */
+  --dsw-shadow-lv2: 0 1px 2px rgb(28 40 31 / 5%), 0 8px 24px rgb(28 40 31 / 6%) !important;
+  --dsw-shadow-lv1: 0 1px 2px rgb(28 40 31 / 5%) !important;
+}
+
+/* 输入框卡片本体(兜底,类名变了也还在) */
+[class~="j_8BDW_card"] {
+  border-color: var(--dsrc-line) !important;
+  border-radius: var(--dsrc-radius-input) !important;
+  background: #ffffff !important;
+}
+
+/* 输入框内边距:WorkBuddy 是宽松的 16px */
+[class*="composerSeat"] textarea,
+[class*="composerStack"] textarea {
+  line-height: 1.6 !important;
+}
+
+/* 用户气泡 —— 实测圆角 15px、底色 #E9F1E9 */
+[class~="cJsG2q_bubble"],
+[class~="ja1rG_bubble"] {
+  border-radius: var(--dsrc-radius-bubble) !important;
+  padding: 10px 16px !important;
+  line-height: 1.6 !important;
+}
+
+/* 气泡行右侧留白,别贴边 */
+[class~="cJsG2q_userStack"],
+[class~="ja1rG_stack"] {
+  max-width: min(calc(var(--dsh-chat-content-width, 748px) * .75), 78%) !important;
+}

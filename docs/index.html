@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="after">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsh-reading-comfort · DeepSeek Harness 的 WorkBuddy 风格皮肤</title>
+<style>
+/* ============================================================================
+   dsh-reading-comfort —— 效果演示页
+   ----------------------------------------------------------------------------
+   同一个 DOM,两套令牌,右上角一键切换:
+     data-mode="before"  原生 dsh(数值全部来自 app.asar 实读)
+     data-mode="after"   WorkBuddy 皮肤(数值全部来自截图像素采样)
+   ============================================================================ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", -apple-system, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: #dfe4e0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── 两套令牌 ─────────────────────────────────────────────────────────── */
+
+html[data-mode="before"] {
+  /* 原生 dsh:base / layer-1 / layer-2 / layer-3 全是 #fff,梯度是平的 */
+  --base:        #ffffff;
+  --layer:       #ffffff;
+  --sidebar:     #f9fafb;
+  --selected:    #2631480f;
+  --hover:       #26314808;
+  --bubble:      #eaf1fe;
+  --text:        #0f1115;
+  --text-2:      #61666b;
+  --text-3:      #81858c;
+  --text-4:      #adb2b8;
+  --line-1:      #0000000a;
+  --line-2:      #0000001a;
+  --line-3:      #0000001f;
+  --code-bg:     #f7f8fa;
+  --code-inline: #f0f2f5;
+  --table-head:  #ffffff;
+  --table-row:   #ffffff;
+  --quote-bg:    #ffffff;
+  --accent:      #4d6bfe;
+  --dot:         #ffffff;
+
+  --radius-bubble: 24px;
+  --radius-input:  24px;
+  --radius-card:   12px;
+  --row-h:         56px;
+  --p-gap:         16px;
+  --h-top:         32px;
+  --h-bottom:      16px;
+  --hr-gap:        32px;
+  --content-max:   748px;
+  --head-pad-bot:  8px;
+  --head-h:        33px;
+}
+
+html[data-mode="after"] {
+  --base:        #f5f8f5;
+  --layer:       #ffffff;
+  --sidebar:     #e4ece5;
+  --selected:    #d5e5d6;
+  --hover:       #dce9dd;
+  --bubble:      #e9f1e9;
+  --text:        #1a2418;
+  --text-2:      #5e615d;
+  --text-3:      #707b73;
+  --text-4:      #8a8f85;
+  --line-1:      #edf1ee;
+  --line-2:      #e0e7e2;
+  --line-3:      #cfd8d1;
+  --code-bg:     #fafcf9;
+  --code-inline: #e9f1e9;
+  --table-head:  #dcefdd;
+  --table-row:   #ffffff;
+  --quote-bg:    #f7faf6;
+  --accent:      #2aae76;
+  --dot:         #2aae76;
+
+  --radius-bubble: 16px;
+  --radius-input:  28px;
+  --radius-card:   16px;
+  --row-h:         40px;
+  --p-gap:         10px;
+  --h-top:         24px;
+  --h-bottom:      8px;
+  --hr-gap:        18px;
+  --content-max:   880px;
+  --head-pad-bot:  26px;
+  --head-h:        auto;
+}
+
+/* ── 演示工具条 ───────────────────────────────────────────────────────── */
+
+.toolbar {
+  flex: none; height: 46px; display: flex; align-items: center; gap: 14px;
+  padding: 0 16px; background: #1f2622; color: #e8efe9;
+  font-size: 13px; z-index: 10;
+}
+.toolbar b { font-weight: 600; letter-spacing: .01em; }
+.toolbar .sep { flex: 1; }
+.switch { display: flex; background: #2c3530; border-radius: 999px; padding: 3px; }
+.switch button {
+  border: 0; background: transparent; color: #9faea4;
+  font: inherit; font-size: 12px; padding: 5px 14px; border-radius: 999px; cursor: pointer;
+}
+.switch button.on { background: #4b8f6c; color: #fff; font-weight: 600; }
+.toolbar .hint { color: #87968c; font-size: 12px; }
+.toolbar .gh {
+  color: #cfe0d4; text-decoration: none; font-size: 12px; font-weight: 500;
+  border: 1px solid #3c4741; border-radius: 999px; padding: 4px 12px; transition: background .15s;
+}
+.toolbar .gh:hover { background: #2c3530; }
+
+/* ── 应用主体 ─────────────────────────────────────────────────────────── */
+
+.app { flex: 1; display: flex; min-height: 0; }
+
+/* ── 侧栏 ─────────────────────────────────────────────────────────────── */
+
+.sb {
+  width: 300px; flex: none; background: var(--sidebar);
+  display: flex; flex-direction: column; padding: 12px 10px 8px;
+  transition: background .2s;
+}
+.sb-logo { display: flex; align-items: center; gap: 8px; padding: 4px 8px 14px; }
+.sb-logo img { width: 26px; height: 26px; }
+.sb-logo .n { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.01em; }
+.sb-logo .v { font-size: 9px; font-weight: 800; letter-spacing: .06em; color: var(--text-4);
+  border: 1px solid var(--line-3); border-radius: 4px; padding: 1px 4px; }
+
+.sb-new {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 40px; border: 0; border-radius: 10px; margin-bottom: 6px;
+  background: var(--layer); color: var(--text); font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; box-shadow: 0 1px 2px rgba(28,40,31,.06);
+}
+html[data-mode="after"] .sb-new { background: transparent; justify-content: flex-start;
+  padding: 0 10px; height: var(--row-h); box-shadow: none; font-weight: 500; }
+html[data-mode="after"] .sb-new:hover { background: var(--hover); }
+html[data-mode="after"] .sb-new .plus { color: var(--text-3); font-size: 15px; }
+
+.sb-nav { display: flex; flex-direction: column; }
+.sb-row {
+  display: flex; align-items: center; gap: 10px; height: var(--row-h);
+  padding: 0 10px; border-radius: 10px; cursor: pointer; color: var(--text);
+  font-size: 13.5px; transition: background .12s;
+}
+.sb-row .ic { width: 16px; text-align: center; color: var(--text-3); flex: none; font-size: 13px; }
+.sb-row .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-row .tag { font-size: 10px; color: var(--text-3); border: 1px solid var(--line-3);
+  border-radius: 4px; padding: 0 4px; }
+.sb-row .tm { flex: none; font-size: 12px; color: var(--text-3); }
+.sb-row:hover { background: var(--hover); }
+.sb-row.sel { background: var(--selected); }
+.sb-row.sel .ic { color: var(--text-2); }
+
+/* 原生模式:会话行是"图标 + 上下两行" */
+html[data-mode="before"] .sb-row.sess { height: auto; min-height: 44px; align-items: flex-start; padding: 8px; gap: 12px; }
+html[data-mode="before"] .sb-row.sess .ic { margin-top: 2px; }
+html[data-mode="before"] .sb-row.sess .col { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
+html[data-mode="before"] .sb-row.sess .lbl { font-weight: 500; line-height: 23px; }
+html[data-mode="before"] .sb-row.sess .tm { font-size: 13px; line-height: 21px; text-align: left; color: var(--text-3); }
+html[data-mode="after"] .sb-row.sess .col { display: contents; }
+
+.sb-group {
+  font-size: 12px; color: var(--text-4); padding: 22px 10px 6px;
+  display: flex; align-items: center; gap: 10px;
+}
+html[data-mode="after"] .sb-group { padding: 24px 10px 6px; }
+.sb-group .sp { flex: 1; }
+.sb-group .gi { color: var(--text-4); cursor: pointer; }
+.sb-list { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+.sb-foot {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 10px; border-top: 1px solid var(--line-1); color: var(--text);
+  font-size: 13px;
+}
+.sb-foot .av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); flex: none; }
+.sb-foot .sp { flex: 1; }
+.sb-foot .fi { color: var(--text-3); }
+
+/* ── 主区 ─────────────────────────────────────────────────────────────── */
+
+.mn { flex: 1; min-width: 0; background: var(--base); display: flex; flex-direction: column; transition: background .2s; }
+
+.topbar { flex: none; padding: 14px 28px 0; border-bottom: 1px solid var(--line-2); }
+.topbar .t1 { font-size: 17px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.topbar .sub { font-size: 12px; color: var(--text-3); font-weight: 400; }
+.topbar .tabs { display: flex; gap: 26px; margin-top: 8px; }
+.topbar .tabs span { font-size: 13px; color: var(--text-3); padding-bottom: 9px; position: relative; cursor: pointer; }
+.topbar .tabs span.on { color: var(--accent); font-weight: 500; }
+.topbar .tabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+.scroll { flex: 1; overflow-y: auto; }
+.content { max-width: var(--content-max); margin: 0 auto; padding: 22px 0 30px; }
+
+/* 用户气泡 */
+.user { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.user .bubble {
+  background: var(--bubble); color: var(--text);
+  border-radius: var(--radius-bubble); padding: 10px 16px;
+  max-width: 78%; font-size: 15px; line-height: 1.6;
+  transition: background .2s, border-radius .2s;
+}
+
+/* 回答头 */
+.head {
+  display: flex; align-items: center; gap: 0; min-height: var(--head-h);
+  padding: 8px 0 var(--head-pad-bot); margin-bottom: 0;
+  color: var(--text-4); font-size: 13px;
+}
+html[data-mode="before"] .head { border-bottom: .5px solid var(--line-2); cursor: pointer; }
+html[data-mode="before"] .head .avatar { display: none; }
+html[data-mode="before"] .head .name { display: none; }
+html[data-mode="after"] .head { border-bottom: none; }
+html[data-mode="after"] .head .avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  background-color: var(--accent); margin-right: 10px;
+  background-image: url("../logo.png");
+  background-size: 22px 22px; background-position: 4px center; background-repeat: no-repeat;
+}
+html[data-mode="after"] .head .name { font-size: 16px; font-weight: 700; color: var(--text); margin-right: 14px; }
+html[data-mode="after"] .head .meta::before { content: "·"; margin: 0 7px; color: var(--text-4); }
+
+/* ── markdown 正文 ────────────────────────────────────────────────────── */
+
+.content h1 { font-size: 21px; font-weight: 700; color: var(--text); margin: var(--h-top) 0 var(--h-bottom); line-height: 1.35; }
+.content h2 { font-size: 18px; font-weight: 600; color: var(--text); margin: var(--h-top) 0 var(--h-bottom); line-height: 1.4; }
+.content p  { margin: var(--p-gap) 0; font-size: 15px; line-height: 1.85; color: var(--text); }
+.content ul { margin: var(--p-gap) 0; padding-left: 20px; }
+.content li { margin: 4px 0; font-size: 15px; line-height: 1.8; color: var(--text); }
+.content li::marker { color: var(--dot); }
+html[data-mode="before"] .content li::marker { color: var(--text-2); }
+
+.content code {
+  font-family: "Cascadia Code", Consolas, monospace; font-size: 13px;
+  background: var(--code-inline); border-radius: 5px; padding: 1px 5px;
+}
+html[data-mode="before"] .content code { border: .5px solid var(--line-1); color: var(--text); }
+html[data-mode="after"] .content code { border: none; color: #1f8259; }
+
+.content pre {
+  margin: var(--h-bottom) 0; padding: 12px 14px; overflow-x: auto;
+  background: var(--code-bg); border-radius: var(--radius-card);
+}
+html[data-mode="before"] .content pre { border: none; }
+html[data-mode="after"] .content pre { border: 1px solid var(--line-2); }
+.content pre code { background: none; padding: 0; border: none !important; color: var(--text) !important; line-height: 1.7; }
+
+/* 表格 —— 演示里最明显的差异 */
+.content table { border-collapse: separate; border-spacing: 0; font-size: 14px; margin: var(--h-bottom) 0; }
+html[data-mode="before"] .content table { border: none; }
+html[data-mode="after"] .content table { border: 1px solid var(--line-2); border-radius: var(--radius-card); overflow: hidden; width: 100%; }
+.content th {
+  text-align: left; font-weight: 600; color: var(--text);
+  padding: 8px 14px; background: var(--table-head);
+}
+html[data-mode="before"] .content th { border-bottom: .5px solid var(--line-3); padding: 10px 16px; }
+html[data-mode="before"] .content th:first-child { padding-left: 0; }
+html[data-mode="after"] .content th { border-bottom: 1px solid var(--line-2); }
+.content td { padding: 8px 14px; color: var(--text); border-bottom: 1px solid var(--line-1); }
+html[data-mode="before"] .content td { border-bottom: .5px solid var(--line-2); padding: 10px 16px; }
+html[data-mode="before"] .content td:first-child { padding-left: 0; }
+html[data-mode="before"] .content td:last-child { padding-right: 0; }
+.content tr:last-child td { border-bottom: none; }
+
+.content blockquote {
+  margin: var(--h-bottom) 0; padding: 8px 14px; background: var(--quote-bg);
+  border-left: 3px solid var(--accent); border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  color: var(--text-2); font-size: 14px;
+}
+html[data-mode="before"] .content blockquote { background: none; border-radius: 0; border-left-width: 2px; border-left-color: var(--text-3); }
+
+.content hr { border: 0; height: 1px; background: var(--line-2); margin: var(--hr-gap) 0; }
+html[data-mode="before"] .content hr { height: .5px; }
+
+/* ── 输入框 ───────────────────────────────────────────────────────────── */
+
+.composer { flex: none; padding: 10px 28px 16px; display: flex; justify-content: center; }
+.card {
+  width: 100%; max-width: calc(var(--content-max) + 32px);
+  background: #ffffff; border-radius: var(--radius-input);
+  padding: 14px 16px 10px; box-shadow: 0 1px 2px rgba(28,40,31,.05), 0 8px 24px rgba(28,40,31,.07);
+  transition: border-radius .2s;
+}
+.card .ph { color: var(--text-4); font-size: 15px; margin-bottom: 26px; }
+.card .row { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 13px; }
+.card .row .sp { flex: 1; }
+.card .send {
+  width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--accent); color: #fff; font-size: 15px; line-height: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <b>dsh-reading-comfort</b>
+  <span class="hint">WorkBuddy 风格皮肤 · 效果演示</span>
+  <span class="sep"></span>
+  <span class="hint">同一个 DOM,两套令牌</span>
+  <a class="gh" href="https://github.com/chaizedong73-arch/dsh-reading-comfort" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <div class="switch">
+    <button data-set="before">原生 dsh</button>
+    <button data-set="after" class="on">WorkBuddy 皮肤</button>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ══════════ 侧栏 ══════════ -->
+  <aside class="sb">
+    <div class="sb-logo">
+      <img src="../logo.png" alt="">
+      <span class="n">deepseek</span>
+      <span class="v">HARNESS</span>
+    </div>
+
+    <button class="sb-new"><span class="plus">＋</span> 新会话</button>
+
+    <nav class="sb-nav">
+      <div class="sb-row"><span class="ic">◈</span><span class="lbl">插件</span></div>
+      <div class="sb-row"><span class="ic">▤</span><span class="lbl">开启生图模式</span></div>
+    </nav>
+
+    <div class="sb-group">
+      工作区
+      <span class="sp"></span>
+      <span class="gi">⌕</span><span class="gi">⚙</span><span class="gi">＋</span>
+    </div>
+
+    <div class="sb-list">
+      <div class="sb-row sess sel">
+        <span class="ic">▸</span>
+        <span class="col">
+          <span class="lbl">软件审美有多重要</span>
+          <span class="tm">8分钟</span>
+        </span>
+      </div>
+      <div class="sb-row sess">
+        <span class="ic">▸</span>
+        <span class="col">
+          <span class="lbl">WorkBuddy 与 harness 的差异</span>
+          <span class="tm">58分钟</span>
+        </span>
+      </div>
+      <div class="sb-row sess">
+        <span class="ic">▸</span>
+        <span class="col">
+          <span class="lbl">解释所有模式</span>
+          <span class="tm">1小时</span>
+        </span>
+      </div>
+      <div class="sb-row sess">
+        <span class="ic">▸</span>
+        <span class="col">
+          <span class="lbl">部署 GitHub 上的 rea 项目</span>
+          <span class="tm">1小时</span>
+        </span>
+      </div>
+      <div class="sb-row sess">
+        <span class="ic">▸</span>
+        <span class="col">
+          <span class="lbl">DSH 插件视频:能实现吗</span>
+          <span class="tm">2小时</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="sb-foot">
+      <span class="av"></span>
+      <span>魔法水车</span>
+      <span class="sp"></span>
+      <span class="fi">🔔</span><span class="fi">⧉</span>
+    </div>
+  </aside>
+
+  <!-- ══════════ 主区 ══════════ -->
+  <main class="mn">
+    <header class="topbar">
+      <div class="t1">软件审美有多重要 <span class="sub">3 个子智能体 · 标准模式</span></div>
+      <div class="tabs"><span class="on">对话</span><span>轨迹</span><span>dsh-purge</span></div>
+    </header>
+
+    <div class="scroll">
+      <div class="content">
+
+        <div class="user">
+          <div class="bubble">它的确是重要,但我一直说不上来哪里不对。就是看着累,你帮我看看是不是排版的问题?</div>
+        </div>
+
+        <div class="head">
+          <span class="avatar"></span>
+          <span class="name">DeepSeek</span>
+          <span class="meta">已完成,用时 3分17秒 ⌄</span>
+        </div>
+
+        <h2>不是感觉问题,是五组具体参数</h2>
+
+        <p>我把 dsh 的原始样式表挖出来了。你累的原因是<b>层级塌陷 + 行长过长 + 饱和度偏高</b>,全部可以量化:</p>
+
+        <table>
+          <thead>
+            <tr><th>项目</th><th>原生值</th><th>现在</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主区 / 卡片底色</td><td><code>#fff</code> 全同</td><td>五级明度阶梯</td></tr>
+            <tr><td>绿色饱和度</td><td>32%~47%</td><td><code>17%~24%</code></td></tr>
+            <tr><td>侧栏行高</td><td>56px,上下两行</td><td><code>40px</code>,单行</td></tr>
+            <tr><td>表格</td><td>无外框、只有 0.5px 下边线</td><td>外框 + 表头底色</td></tr>
+            <tr><td>段落间距</td><td><code>16px</code></td><td><code>10px</code></td></tr>
+          </tbody>
+        </table>
+
+        <h2>关键的一条:饱和度天花板</h2>
+
+        <p>整张参考图的绿色饱和度<b>全在 17%~24% 之间</b>。超过这个区间,界面就会开始"扎眼":</p>
+
+        <pre><code>/* 实测值,不是估计 */
+--sidebar:  #E4ECE5   /* S 17% */
+--main:     #F5F8F5   /* S 18% */
+--bubble:   #E9F1E9   /* S 22% */
+--selected: #D5E5D6   /* S 24%  ← 天花板 */</code></pre>
+
+        <blockquote>层级靠<b>亮度差</b>,不靠颜色;焦点用<b>最亮 + 最大圆角</b>,不用彩色 —— 这是整套设计的两条纲领。</blockquote>
+
+        <h2>三条设计原则</h2>
+        <ul>
+          <li>饱和度天花板 <b>24%</b>,任何底色不超过它</li>
+          <li>不用边框分块,侧栏和主区之间连分隔线都没有,全靠底色差</li>
+          <li>焦点用"最亮 + 最大圆角",输入框是全界面唯一纯白的地方</li>
+        </ul>
+
+        <p>右侧那个白色大圆角卡就是第三条的体现 —— 它靠 <code>#FFFFFF</code> 和 28px 圆角跳出来,没有用任何彩色。</p>
+
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="card">
+        <div class="ph">发消息或创建任务,/ 调用指令,@ 文件或对话</div>
+        <div class="row">
+          <span>＋</span>
+          <span>⚠ 完全权限 ⌄</span>
+          <span class="sp"></span>
+          <span>DeepSeek-V41-Flash High ⌄</span>
+          <button class="send">↑</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement
+  var buttons = document.querySelectorAll('.switch button')
+  function set(mode) {
+    root.setAttribute('data-mode', mode)
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.toggle('on', buttons[i].getAttribute('data-set') === mode)
+    }
+  }
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () {
+      set(this.getAttribute('data-set'))
+    })
+  }
+  // 支持 ?mode=before 直接进对比模式
+  var m = new URLSearchParams(location.search).get('mode')
+  if (m === 'before' || m === 'after') set(m)
+})()
+</script>
+</body>
+</html>

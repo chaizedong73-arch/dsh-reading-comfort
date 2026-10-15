@@ -1,0 +1,24 @@
+{
+  "name": "dsh-reading-comfort",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DSH 阅读舒适度:重建界面层级、按区块分区配色、给 AI 回答加说话人标识与引导留白。纯 CSS,不改布局。",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "index.js",
+    "runtime.js",
+    "comfort.css",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
