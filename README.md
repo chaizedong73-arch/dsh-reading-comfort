@@ -8,7 +8,7 @@
 
 ## 演示
 
-**👉 [打开交互式演示页](docs/index.html)** —— 右上角一键切换「原生 dsh ⇄ WorkBuddy 皮肤」,同一个 DOM,两套令牌。
+**👉 [打开在线交互式演示页](https://chaizedong73-arch.github.io/dsh-reading-comfort/)** —— 右上角一键切换「原生 dsh ⇄ WorkBuddy 皮肤」,同一个 DOM,两套令牌。
 
 | 原生 dsh | WorkBuddy 皮肤 |
 | --- | --- |
@@ -220,30 +220,13 @@ ctx.inject(['webServer'], (child) => {
 
 ---
 
-## 发布到 GitHub
+## 同系列全本地 AI 工具
 
-仓库已经在本地初始化好(26 个文件全部暂存),只差一个 GitHub 用户名。
-
-**第一步**:在 GitHub 上建一个**空仓库**(不要勾 README / .gitignore / License):
-
-> https://github.com/new?name=dsh-reading-comfort
-
-**第二步**:跑这个脚本,它会设身份、提交、加 remote、推送:
-
-```powershell
-.\push-to-github.ps1 -User 你的用户名
-# 想换仓库名 / 建私有仓库:
-.\push-to-github.ps1 -User 你的用户名 -Repo dsh-skin -Private
-```
-
-**第一次推送会弹出浏览器让你授权** —— 凭据由 Windows 凭据管理器保管,脚本本身不接触 token。
-默认邮箱用 `用户名@users.noreply.github.com`,不会暴露你的真实邮箱。
-
-> ⚠️ `push-to-github.ps1` 是 **UTF-8 with BOM** 编码。因为文件里有中文,
-> 不加 BOM 的话 PowerShell 5.1 会按 ANSI 解析并报"字符串缺少终止符"。
-
-**想让演示页上线**:Settings → Pages → Source 选 `main` / `root`,然后访问
-`https://你的用户名.github.io/dsh-reading-comfort/demo/`
+| 项目 | 解决什么问题 |
+| --- | --- |
+| **[multi-ai-handoff-bridge](https://github.com/chaizedong73-arch/multi-ai-handoff-bridge)** | 多 AI 编程工具换手不失忆：全本地、零 LLM 额度、5–8 秒生成带原始行号的 MCP《交接简报》 |
+| **[agent-subtitle-workflow](https://github.com/chaizedong73-arch/agent-subtitle-workflow)** | 零基础音视频字幕提取 AI Agent 工作流：已有字幕优先、Whisper 可选、费用透明 |
+| **[audio-memory](https://github.com/chaizedong73-arch/audio-memory)** | 本地录音记忆、转写、PPT OCR 与只读 MCP 个人资料网关 |
 
 ---
 
